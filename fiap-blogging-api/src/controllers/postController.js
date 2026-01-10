@@ -1,0 +1,239 @@
+import PostRepository from '../repositories/PostRepository.js';
+
+const getAllPosts = async (req, res) => {
+  try {
+    const { page = 1, limit = 10, sort = '-createdAt' } = req.query;
+
+    const options = {
+      page: parseInt(page),
+      limit: parseInt(limit),
+      sort,
+      customLabels: {
+        docs: 'posts',
+        totalDocs: 'totalPosts',
+        totalPages: 'totalPages',
+        hasNextPage: 'hasNextPage',
+        hasPrevPage: 'hasPrevPage',
+      },
+    };
+
+    const posts = await PostRepository.findPublished(options);
+
+    res.status(200).json({
+      success: true,
+      message: 'Posts recuperados com sucesso',
+      data: posts,
+    });
+  } catch (error) {
+    console.error('Erro ao buscar posts:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Erro interno do servidor',
+      error: process.env.NODE_ENV === 'development' ? error.message : undefined,
+    });
+  }
+};
+
+const searchPosts = async (req, res) => {
+  try {
+    const { q: searchTerm, page = 1, limit = 10 } = req.query;
+
+    if (!searchTerm || searchTerm.trim().length < 2) {
+      return res.status(400).json({
+        success: false,
+        message: 'Termo de busca deve ter pelo menos 2 caracteres',
+      });
+    }
+
+    const options = {
+      page: parseInt(page),
+      limit: parseInt(limit),
+      sort: '-createdAt',
+      customLabels: {
+        docs: 'posts',
+        totalDocs: 'totalPosts',
+        totalPages: 'totalPages',
+        hasNextPage: 'hasNextPage',
+        hasPrevPage: 'hasPrevPage',
+      },
+    };
+
+    const searchResults = await PostRepository.search(searchTerm, options);
+
+    res.status(200).json({
+      success: true,
+      message: 'Busca realizada com sucesso',
+      searchTerm,
+      data: searchResults,
+    });
+  } catch (error) {
+    console.error('Erro ao buscar posts:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Erro interno do servidor',
+      error: process.env.NODE_ENV === 'development' ? error.message : undefined,
+    });
+  }
+};
+
+const getPostById = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    const post = await PostRepository.findById(id);
+
+    if (!post) {
+      return res.status(404).json({
+        success: false,
+        message: 'Post não encontrado',
+      });
+    }
+
+    if (!post.isPublished) {
+      return res.status(403).json({
+        success: false,
+        message: 'Post não está publicado',
+      });
+    }
+
+    res.status(200).json({
+      success: true,
+      message: 'Post recuperado com sucesso',
+      data: post,
+    });
+  } catch (error) {
+    console.error('Erro ao buscar post:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Erro interno do servidor',
+      error: process.env.NODE_ENV === 'development' ? error.message : undefined,
+    });
+  }
+};
+
+const createPost = async (req, res) => {
+  try {
+    const { title, content, author, tags } = req.body;
+
+    if (!title || !content || !author) {
+      return res.status(400).json({
+        success: false,
+        message: 'Título, conteúdo e autor são obrigatórios',
+      });
+    }
+
+    const savedPost = await PostRepository.create({
+      title,
+      content,
+      author,
+      tags: tags || [],
+    });
+
+    res.status(201).json({
+      success: true,
+      message: 'Post criado com sucesso',
+      data: savedPost,
+    });
+  } catch (error) {
+    console.error('Erro ao criar post:', error);
+
+    if (error.name === 'ValidationError') {
+      return res.status(400).json({
+        success: false,
+        message: 'Dados inválidos',
+        errors: Object.values(error.errors).map(err => err.message),
+      });
+    }
+
+    res.status(500).json({
+      success: false,
+      message: 'Erro interno do servidor',
+      error: process.env.NODE_ENV === 'development' ? error.message : undefined,
+    });
+  }
+};
+
+const updatePost = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { title, content, author, tags, isPublished } = req.body;
+
+    const post = await PostRepository.findById(id);
+
+    if (!post) {
+      return res.status(404).json({
+        success: false,
+        message: 'Post não encontrado',
+      });
+    }
+
+    const updateData = {};
+    if (title) updateData.title = title;
+    if (content) updateData.content = content;
+    if (author) updateData.author = author;
+    if (tags) updateData.tags = tags;
+    if (typeof isPublished === 'boolean') updateData.isPublished = isPublished;
+
+    const updatedPost = await PostRepository.update(id, updateData);
+
+    res.status(200).json({
+      success: true,
+      message: 'Post atualizado com sucesso',
+      data: updatedPost,
+    });
+  } catch (error) {
+    console.error('Erro ao atualizar post:', error);
+
+    if (error.name === 'ValidationError') {
+      return res.status(400).json({
+        success: false,
+        message: 'Dados inválidos',
+        errors: Object.values(error.errors).map(err => err.message),
+      });
+    }
+
+    res.status(500).json({
+      success: false,
+      message: 'Erro interno do servidor',
+      error: process.env.NODE_ENV === 'development' ? error.message : undefined,
+    });
+  }
+};
+
+const deletePost = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    const post = await PostRepository.findById(id);
+
+    if (!post) {
+      return res.status(404).json({
+        success: false,
+        message: 'Post não encontrado',
+      });
+    }
+
+    await PostRepository.delete(id);
+
+    res.status(200).json({
+      success: true,
+      message: 'Post excluído com sucesso',
+    });
+  } catch (error) {
+    console.error('Erro ao excluir post:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Erro interno do servidor',
+      error: process.env.NODE_ENV === 'development' ? error.message : undefined,
+    });
+  }
+};
+
+export {
+  getAllPosts,
+  searchPosts,
+  getPostById,
+  createPost,
+  updatePost,
+  deletePost,
+};
