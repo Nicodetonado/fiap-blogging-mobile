@@ -92,18 +92,9 @@ Isso criará:
 - 3 alunos (incluindo as credenciais de teste)
 - 5 posts de exemplo
 
-## Passo 5: Instalar o Expo CLI (se não tiver)
+## Passo 5: Instalar Dependências do Mobile
 
-```bash
-npm install -g expo-cli
-```
-
-Verifique a instalação:
-```bash
-expo --version
-```
-
-## Passo 6: Instalar Dependências do Mobile
+> **⚠️ Importante:** A partir do Node.js 17+, não é mais necessário instalar o `expo-cli` globalmente. O Expo agora usa um CLI local através do `npx`.
 
 Navegue até a pasta do mobile e instale as dependências:
 
@@ -112,7 +103,7 @@ cd ../fiap-blogging-mobile
 npm install
 ```
 
-## Passo 7: Configurar o Endereço da API
+## Passo 6: Configurar o Endereço da API
 
 Edite o arquivo `src/config/api.js` para apontar para o endereço correto da API:
 
@@ -150,16 +141,19 @@ export const API_URL = 'http://SEU_IP_LOCAL:3000/api';
 // Exemplo: export const API_URL = 'http://192.168.1.100:3000/api';
 ```
 
-## Passo 8: Iniciar o Aplicativo Mobile
+## Passo 7: Iniciar o Aplicativo Mobile
 
 ```bash
 # Na pasta fiap-blogging-mobile
-npm start
+npx expo start
+
+# Ou, se preferir, limpar o cache ao iniciar
+npx expo start -c
 ```
 
-O Expo Dev Tools será aberto no navegador.
+O Expo Dev Tools será aberto no navegador e um QR code será exibido no terminal.
 
-## Passo 9: Executar no Dispositivo
+## Passo 8: Executar no Dispositivo
 
 ### Opção A: Dispositivo Físico (Recomendado para iniciantes)
 
@@ -171,7 +165,7 @@ O Expo Dev Tools será aberto no navegador.
    - Certifique-se de que o computador e o celular estão na **mesma rede Wi-Fi**
 
 3. **Escaneie o QR Code:**
-   - Android: Use o app Expo Go para escanear
+   - Android: Use o app Expo Go para escanearn
    - iOS: Use a câmera nativa do iPhone
 
 ### Opção B: Emulador Android
@@ -233,9 +227,9 @@ Se tudo estiver correto, você deverá:
 ### Expo não inicia
 
 **Soluções:**
-1. Limpe o cache: `expo start -c`
+1. Limpe o cache: `npx expo start -c`
 2. Reinstale dependências: `rm -rf node_modules && npm install`
-3. Atualize o Expo CLI: `npm install -g expo-cli@latest`
+3. Se estiver usando Node.js 17+, não precisa do expo-cli global - use `npx expo`
 
 ### Problemas com MongoDB
 
@@ -254,19 +248,35 @@ Para mais informações, consulte:
 ## Comandos Úteis
 
 ```bash
+# Iniciar o Expo
+npx expo start
+
 # Limpar cache do Expo
-expo start -c
+npx expo start -c
 
 # Reinstalar dependências
 rm -rf node_modules && npm install
 
 # Ver logs do Metro Bundler
-npm start
+npx expo start
 
-# Executar diretamente em plataforma específica
+# Executar diretamente em plataforma específica (requer emulador/simulador)
+npx expo start --android
+npx expo start --ios
+npx expo start --web
+
+# Ou usar os scripts do package.json
 npm run android
 npm run ios
+npm run web
 ```
+
+### Observações Importantes
+
+- **Node.js 17+**: Não instale o `expo-cli` globalmente. Use sempre `npx expo`.
+- **Expo Go**: Necessário no dispositivo físico para testar o app.
+- **Mesma Rede Wi-Fi**: Computador e celular devem estar na mesma rede.
+- **Firewall**: Pode bloquear a conexão. Permita Node.js no firewall se necessário.
 
 ---
 

@@ -103,11 +103,13 @@ fiap-blogging-mobile/
 
 ## 🚀 Setup Inicial
 
+> **📢 Importante para Node.js 17+:** O novo Expo CLI não requer instalação global. Use `npx expo` em todos os comandos. O legacy `expo-cli` global não é mais suportado em Node.js 17+.
+
 ### Pré-requisitos
 
 - Node.js 18+ instalado
 - npm ou yarn
-- Expo CLI (`npm install -g expo-cli`)
+- **Não é necessário** instalar expo-cli globalmente (usamos `npx expo`)
 - Dispositivo físico com o app Expo Go OU
 - Emulador Android/iOS configurado
 
@@ -144,12 +146,18 @@ export const API_URL = 'http://192.168.1.100:3000/api';
 #### 3. Iniciar o Projeto
 
 ```bash
-# Iniciar servidor Expo
+# Iniciar servidor Expo (usa npx internamente via package.json)
 npm start
 
+# Ou use npx diretamente
+npx expo start
+
+# Limpar cache e iniciar
+npx expo start -c
+
 # Ou diretamente em uma plataforma específica
-npm run android  # Android
-npm run ios      # iOS
+npm run android  # Android (requer emulador)
+npm run ios      # iOS (requer simulador - apenas Mac)
 npm run web      # Web (limitado)
 ```
 
@@ -320,9 +328,10 @@ Senha: 123456
 **Soluções:**
 
 1. Reinicie o servidor Expo: `Ctrl+C` e `npm start` novamente
-2. Limpe o cache: `expo start -c`
-3. Atualize o Expo Go para a versão mais recente
+2. Limpe o cache: `npx expo start -c`
+3. Atualize o Expo Go para a versão mais recente no celular
 4. Verifique se as versões do SDK são compatíveis
+5. **Node.js 17+**: Use `npx expo start` ao invés de `expo start`
 
 ### Erros de Dependências
 

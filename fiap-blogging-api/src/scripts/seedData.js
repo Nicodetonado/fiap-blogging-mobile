@@ -221,12 +221,22 @@ const seedDatabase = async () => {
     await Student.deleteMany({});
     console.log('🧹 Dados anteriores removidos');
 
-    // Inserir professores de exemplo
-    const createdTeachers = await Teacher.insertMany(sampleTeachers);
+    // Inserir professores de exemplo (um por um para disparar o hook pre save)
+    const createdTeachers = [];
+    for (const teacherData of sampleTeachers) {
+      const teacher = new Teacher(teacherData);
+      await teacher.save();
+      createdTeachers.push(teacher);
+    }
     console.log(`✅ ${createdTeachers.length} professores criados com sucesso`);
 
-    // Inserir alunos de exemplo
-    const createdStudents = await Student.insertMany(sampleStudents);
+    // Inserir alunos de exemplo (um por um para disparar o hook pre save)
+    const createdStudents = [];
+    for (const studentData of sampleStudents) {
+      const student = new Student(studentData);
+      await student.save();
+      createdStudents.push(student);
+    }
     console.log(`✅ ${createdStudents.length} alunos criados com sucesso`);
 
     // Inserir posts de exemplo
