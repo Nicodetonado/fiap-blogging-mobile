@@ -4,10 +4,13 @@ import StudentRepository from '../repositories/StudentRepository.js';
 
 // Gerar token JWT
 const generateToken = (id, role) => {
+  const secret = process.env.JWT_SECRET || 'your-secret-key-change-in-production';
+  const expiresIn = process.env.JWT_EXPIRES_IN?.trim() || '7d';
+  
   return jwt.sign(
     { id, role },
-    process.env.JWT_SECRET || 'your-secret-key-change-in-production',
-    { expiresIn: process.env.JWT_EXPIRES_IN || '7d' }
+    secret,
+    { expiresIn }
   );
 };
 
